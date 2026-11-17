@@ -1,5 +1,8 @@
 import hashlib
+import shutil
+import tempfile
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
@@ -14,6 +17,42 @@ def verify(path: Path, expected: str) -> None:
         raise ValueError("Official CIFAR-10 checksum mismatch; refusing to open pickle")
 
 
+def download_archive(url: str, path: Path, workers: int) -> None:
+    with urllib.request.urlopen(
+        urllib.request.Request(url, method="HEAD"), timeout=60
+    ) as response:
+        size = int(response.headers.get("Content-Length", 0))
+        ranges = response.headers.get("Accept-Ranges") == "bytes"
+    if not ranges or not size or workers <= 1:
+        urllib.request.urlretrieve(url, path)
+        return
+    chunk_size = (size + workers - 1) // workers
+    with tempfile.TemporaryDirectory(dir=path.parent) as temporary:
+
+        def chunk(index: int) -> Path:
+            start = index * chunk_size
+            end = min(size - 1, start + chunk_size - 1)
+            target = Path(temporary) / str(index)
+            request = urllib.request.Request(url, headers={"Range": f"bytes={start}-{end}"})
+            with (
+                urllib.request.urlopen(request, timeout=120) as response,
+                target.open("wb") as out,
+            ):
+                if response.status != 206:
+                    raise ValueError("Server did not honor range download")
+                shutil.copyfileobj(response, out)
+            if target.stat().st_size != end - start + 1:
+                raise ValueError("Incomplete archive download")
+            return target
+
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            parts = list(pool.map(chunk, range(workers)))
+        with path.open("wb") as out:
+            for part in parts:
+                with part.open("rb") as source:
+                    shutil.copyfileobj(source, out)
+
+
 def run(cfg: dict[str, Any]) -> None:
     store = Storage()
     if store.exists(cfg["raw_key"]):
@@ -23,7 +62,7 @@ def run(cfg: dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     if not path.exists():
         temporary = path.with_suffix(".part")
-        urllib.request.urlretrieve(cfg["source_url"], temporary)
+        download_archive(cfg["source_url"], temporary, cfg.get("download_workers", 16))
         verify(temporary, cfg["source_md5"])
         temporary.replace(path)
     verify(path, cfg["source_md5"])
