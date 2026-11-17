@@ -10,7 +10,7 @@ from PIL import Image
 from sklearn.model_selection import train_test_split
 from torch.utils.data import TensorDataset
 
-from pad_ml_product_mbb.data.common import read, sha
+from pad_ml_product_mbb.data.common import read, sha, write
 from pad_ml_product_mbb.data.storage import Storage
 
 
@@ -19,6 +19,18 @@ def local_path(root: Path, name: str) -> Path:
     if path.is_absolute() or ".." in path.parts or "\\" in name:
         raise ValueError(f"Unsafe dataset path: {name}")
     return root.joinpath(*path.parts)
+
+
+def cache_valid(root: Path, split: str) -> bool:
+    cache = root / f"{split}.npz"
+    stamp = root / f"{split}.cache.json"
+    if not cache.exists() or not stamp.exists():
+        return False
+    metadata = read(stamp)
+    return bool(
+        metadata["annotations_sha256"] == sha(root / f"annotations/{split}.json")
+        and metadata["cache_sha256"] == sha(cache)
+    )
 
 
 def prepare(cfg: dict[str, Any]) -> Path:
@@ -34,34 +46,41 @@ def prepare(cfg: dict[str, Any]) -> Path:
             store.download(f"{prefix}/{entry['path']}", path)
         if sha(path) != entry["sha256"] or path.stat().st_size != entry["size"]:
             raise ValueError(f"Corrupted metadata: {path}")
+    missing = [split for split in ("train", "val", "test") if not cache_valid(root, split)]
+    if not missing:
+        return root
     records = [
         record
-        for split in ("train", "val", "test")
+        for split in missing
         for record in read(root / f"annotations/{split}.json")["images"]
     ]
 
     def download(record: dict[str, Any]) -> None:
         path = local_path(root, record["file_name"])
-        if not path.exists() or sha(path) != record["sha256"]:
-            store.download(f"{prefix}/{record['file_name']}", path)
+        if path.exists() and sha(path) == record["sha256"]:
+            return
+        store.download(f"{prefix}/{record['file_name']}", path)
         if sha(path) != record["sha256"]:
             raise ValueError(f"Corrupted PNG: {path}")
 
     with ThreadPoolExecutor(max_workers=16) as pool:
         list(pool.map(download, records))
     # Safe, non-pickle cache built only after validating the original PNGs.
-    for split in ("train", "val", "test"):
+    for split in missing:
         cache = root / f"{split}.npz"
-        stamp = root / f"{split}.sha256"
-        if cache.exists() and stamp.exists() and sha(cache) == stamp.read_text():
-            continue
         items = read(root / f"annotations/{split}.json")["images"]
         pixels = []
         for item in items:
             with Image.open(root / item["file_name"]) as img:
                 pixels.append(np.array(img))
         np.savez(cache, pixels=np.stack(pixels), labels=np.array([x["label"] for x in items]))
-        stamp.write_text(sha(cache))
+        write(
+            root / f"{split}.cache.json",
+            dict(
+                cache_sha256=sha(cache),
+                annotations_sha256=sha(root / f"annotations/{split}.json"),
+            ),
+        )
     return root
 
 

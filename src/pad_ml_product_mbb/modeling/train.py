@@ -1,4 +1,5 @@
 import argparse
+import csv
 import os
 import random
 import time
@@ -139,6 +140,11 @@ def run(cfg: dict[str, Any]) -> dict[str, Any]:
                 matrix=matrix,
             ),
         )
+        classes = read(root / "annotations/val.json")["classes"]
+        with (output / "val_confusion_matrix.csv").open("w", newline="") as stream:
+            writer = csv.writer(stream)
+            writer.writerow(["true / predicted", *classes])
+            writer.writerows([[name, *row] for name, row in zip(classes, matrix, strict=True)])
         mlflow.log_metrics({f"best_val_{k}": v for k, v in best_val.items()})
         mlflow.log_metrics({f"test_{k}": v for k, v in final_test.items()})
         mlflow.log_metrics(dict(training_seconds=elapsed, best_epoch=best_epoch))

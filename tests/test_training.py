@@ -41,3 +41,23 @@ def test_reject_traversal(tmp_path: Path) -> None:
 
     with pytest.raises(ValueError):
         local_path(tmp_path, "../escape")
+
+
+def test_cache_bound_to_annotation_and_contents(tmp_path: Path) -> None:
+    from pad_ml_product_mbb.data.common import sha, write
+    from pad_ml_product_mbb.modeling.dataset import cache_valid
+
+    annotation = tmp_path / "annotations/train.json"
+    write(annotation, dict(images=[]))
+    cache = tmp_path / "train.npz"
+    cache.write_bytes(b"cached-array")
+    write(
+        tmp_path / "train.cache.json",
+        dict(cache_sha256=sha(cache), annotations_sha256=sha(annotation)),
+    )
+    assert cache_valid(tmp_path, "train")
+    cache.write_bytes(b"corrupted")
+    assert not cache_valid(tmp_path, "train")
+    cache.write_bytes(b"cached-array")
+    write(annotation, dict(images=["changed"]))
+    assert not cache_valid(tmp_path, "train")
