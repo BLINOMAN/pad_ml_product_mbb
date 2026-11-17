@@ -1,0 +1,75 @@
+{
+  "container_evidence_note": "Runner executes docker compose run --rm with one unique name per run. Docker event history is bounded; only retained creation events are included.",
+  "container_names_from_runner": [
+    "pad-exp-20261117t191846-0",
+    "pad-exp-20261117t191846-1",
+    "pad-exp-20261117t191846-2",
+    "pad-exp-20261117t191846-3",
+    "pad-exp-20261117t191846-4",
+    "pad-exp-20261117t191846-5",
+    "pad-exp-20261117t191846-6"
+  ],
+  "data_manifest_unchanged": true,
+  "finished_runs": 7,
+  "model_files_verified_in_s3": 21,
+  "retained_docker_creation_events": {
+    "pad-exp-20261117t191846-5": "6ab1f8b7a2c7849e4ed9536c50e4d612b7b2a13964f88d0a182420b8cebc077a",
+    "pad-exp-20261117t191846-6": "2fe3be2062d35f45a5f845edcf6ec8ef6ba7bd574e8db53db92e0bbd680c29bb"
+  },
+  "runs": [
+    {
+      "artifact_count": 5,
+      "best_epoch": 3,
+      "run_id": "2db179fa637a412ba9b56c49de459a56",
+      "run_name": "20261117T191846-00-linear-lr0.001-bs128-s42",
+      "status": "FINISHED"
+    },
+    {
+      "artifact_count": 5,
+      "best_epoch": 3,
+      "run_id": "bf6f9f19ce2d43738844be8e0db5b6ec",
+      "run_name": "20261117T191846-01-simple_cnn-lr0.0003-bs64-s42",
+      "status": "FINISHED"
+    },
+    {
+      "artifact_count": 5,
+      "best_epoch": 3,
+      "run_id": "e175d562d2484bffb7be447fb4044eef",
+      "run_name": "20261117T191846-02-simple_cnn-lr0.0003-bs128-s42",
+      "status": "FINISHED"
+    },
+    {
+      "artifact_count": 5,
+      "best_epoch": 3,
+      "run_id": "b84c89e65252411a9ffab2c6382760e5",
+      "run_name": "20261117T191846-03-simple_cnn-lr0.001-bs64-s42",
+      "status": "FINISHED"
+    },
+    {
+      "artifact_count": 5,
+      "best_epoch": 3,
+      "run_id": "4e3dba1b4dfe48f38e3862a682eff238",
+      "run_name": "20261117T191846-04-simple_cnn-lr0.001-bs128-s42",
+      "status": "FINISHED"
+    },
+    {
+      "artifact_count": 5,
+      "best_epoch": 3,
+      "run_id": "7a1531ff5be647dd9bb50c588920d406",
+      "run_name": "20261117T191846-05-simple_cnn-lr0.003-bs64-s42",
+      "status": "FINISHED"
+    },
+    {
+      "artifact_count": 5,
+      "best_epoch": 3,
+      "run_id": "e8f56da01b844f2f8e1c8e62c95f721c",
+      "run_name": "20261117T191846-06-simple_cnn-lr0.003-bs128-s42",
+      "status": "FINISHED"
+    }
+  ],
+  "selection_uses_val_only": true,
+  "series_wall_seconds": 253.5779999999795,
+  "status": "passed",
+  "test_evaluations_per_run": 1,
+  "training_seconds": 21.56576892599969
+}

@@ -1,0 +1,26 @@
+{
+  "criterion": "minimum val loss; test ignored",
+  "selected": {
+    "batch_size": 64,
+    "best_epoch": 3,
+    "data_version": "processed/cifar10/v1",
+    "git_commit": "816b9a1836fad11e4183e79050ea0e67119e38b0",
+    "lr": 0.003,
+    "model_type": "simple_cnn",
+    "run_id": "7a1531ff5be647dd9bb50c588920d406",
+    "run_name": "20261117T191846-05-simple_cnn-lr0.003-bs64-s42",
+    "test": {
+      "accuracy": 0.4026,
+      "loss": 1.6785154956817627,
+      "macro_f1": 0.3942074356181968
+    },
+    "train_samples": 3000,
+    "training_seconds": 3.700706144999913,
+    "val": {
+      "accuracy": 0.3914,
+      "loss": 1.688742626953125,
+      "macro_f1": 0.384747749809227
+    }
+  },
+  "wall_seconds": 253.5779999999795
+}
