@@ -1,4 +1,6 @@
-CONFIG ?= configs/data.json
+CONFIG ?= configs/grid.yaml
+DATA_CONFIG ?= configs/data.json
+export GIT_COMMIT := $(shell git rev-parse HEAD)
 DATA_ARGS ?=
 .PHONY: setup check test s3-up s3-down ingest data
 setup:
@@ -16,6 +18,16 @@ s3-up:
 s3-down:
 	docker compose down
 ingest:
-	uv run python -m pad_ml_product_mbb.data.ingest --config $(CONFIG) $(DATA_ARGS)
+	uv run python -m pad_ml_product_mbb.data.ingest --config $(DATA_CONFIG) $(DATA_ARGS)
 data:
-	uv run python -m pad_ml_product_mbb.data.pipeline --config $(CONFIG) $(DATA_ARGS)
+	uv run python -m pad_ml_product_mbb.data.pipeline --config $(DATA_CONFIG) $(DATA_ARGS)
+
+.PHONY: infra-up infra-down experiments
+infra-up:
+	docker compose build trainer mlflow
+	docker compose up -d --wait rustfs mlflow
+	docker compose run --rm s3-init
+infra-down:
+	docker compose down
+experiments:
+	uv run python -m pad_ml_product_mbb.modeling.grid --config $(CONFIG)
