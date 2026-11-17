@@ -1,0 +1,36 @@
+{
+  "counts": {
+    "test": 10000,
+    "train": 45000,
+    "val": 5000
+  },
+  "files": [
+    {
+      "path": "annotations/train.json",
+      "sha256": "96d96a474f86176376b5cd271eb40f061b3176ad7594a5184294414f25c3ad48",
+      "size": 9945170
+    },
+    {
+      "path": "annotations/val.json",
+      "sha256": "fda7a9fe4f80bd1bd73cb33e759a62d830cb8d1df5f9342f32f9e8c2675cc994",
+      "size": 1105170
+    },
+    {
+      "path": "annotations/test.json",
+      "sha256": "cb5b16063f28e9882622356bafaa3a3fc1a0be15b5a4673893f456421fb416d0",
+      "size": 2190170
+    },
+    {
+      "path": "stats.json",
+      "sha256": "e738c8989f4d0cae7cba86361812f4ee6ee140544445cd23a6b4831048ceadf6",
+      "size": 241
+    }
+  ],
+  "git_commit": "d21a669",
+  "parameters": {
+    "seed": 42,
+    "val_size": 5000
+  },
+  "source_md5": "c58f30108f718f92721af3b95e74349a",
+  "version": "v1"
+}
