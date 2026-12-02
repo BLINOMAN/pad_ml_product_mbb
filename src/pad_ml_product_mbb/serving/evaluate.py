@@ -129,7 +129,7 @@ def main() -> None:
                 f"| {len(successful) / duration:.2f} | {np.mean(successful):.2f} | "
                 f"{values[0]:.2f} | {values[1]:.2f} | {values[2]:.2f} |"
             )
-        write(Path("reports/load_raw.json"), raw)
+        write(Path("reports/load_raw.json"), dict(samples=raw, arguments=vars(args)))
         report = (
             "| Workers | Requests | Errors | RPS | Mean ms | Median ms | p90 "
             "ms | p95 ms |\n|---|---|---|---|---|---|---|---|\n"
