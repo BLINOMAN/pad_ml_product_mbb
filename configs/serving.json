@@ -1,0 +1,1 @@
+{"model_prefix":"models/cifar10-cpu-grid/20261117T191846-05-simple_cnn-lr0.003-bs64-s42","data_prefix":"processed/cifar10/v1","model_name":"cifar_cnn","repository":"model_repository","assets":"serving_assets","cache":"data/serving","template":"configs/config.pbtxt"}

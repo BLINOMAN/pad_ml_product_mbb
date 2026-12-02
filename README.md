@@ -185,3 +185,45 @@ Git-коммит кода обучения: `816b9a1836fad11e4183e79050ea0e67119
 Метрики и доказательства выполнения: [полная таблица](reports/experiments.md),
 [результаты](reports/latest_results.json), [выбор](reports/selection.json),
 [проверка MLflow, S3 и отдельных контейнеров](reports/runtime_validation.json).
+
+## Serving
+
+Модель — выбранная CNN из ДЗ №3, эксперимент `cifar10-cpu-grid`, запуск
+`20261117T191846-05-simple_cnn-lr0.003-bs64-s42`, версия Triton `1`.
+Все пути заданы в `configs/serving.json`. Нужны данные и модель ДЗ №3 в S3.
+
+```bash
+cp .env.example .env
+make setup
+make s3-up
+make export
+make serve-up
+curl -F "file=@serving_assets/examples/cat.png" http://localhost:8080/predict
+make verify
+make load-test
+make serve-down
+```
+
+Выберите существующий PNG из `serving_assets/examples`, если cat.png среди примеров нет.
+Экспорт сверяет датасет с конфигом обучения, проверяет metadata SHA-256, экспортирует
+ONNX (opset 17) с динамическим батчем и сравнивает логиты PyTorch/ORT при batch=1,2,7.
+Используется legacy exporter PyTorch 2.7.1 (`dynamo=False`), поэтому onnxscript не нужен.
+`model_repository` и `serving_assets` генерируются и игнорируются Git.
+
+Triton HTTP/gRPC/metrics: 8000/8001/8002; API: 8080. Два CPU-экземпляра
+позволяют обрабатывать параллельные запросы; один intra-op поток на экземпляр
+ограничивает конкуренцию за CPU. Dynamic batching: максимум 64, ожидание 500 мкс.
+Обёртка использует постоянный async HTTP-клиент Triton V2; `/health` проверяет
+готовность именно модели. Невалидные файлы получают 422, слишком большие — 413,
+недоступная модель — 503. Вход RGB/32×32/[0,1], mean/std из той же версии данных.
+
+`make verify` отправляет все 10000 test PNG через `/predict`. Допуски loss,
+accuracy и macro-F1 по умолчанию 1e-4; для accuracy это один пример из 10000,
+а для loss запас покрывает округление FP32 ONNX Runtime. Изменить их можно через
+CLI `--loss-tolerance`, `--accuracy-tolerance`, `--f1-tolerance` модуля
+`pad_ml_product_mbb.serving.evaluate verify`. Превышение даёт ненулевой exit code.
+Таблица фактических метрик сохраняется в `reports/verify.md` после запуска.
+
+Нагрузка: 1/2/5/10 потоков, 50 запросов прогрева, 1000 измерений на уровень,
+seed=42. Каждый поток отправляет запросы последовательно. Сырые результаты —
+`reports/load_raw.json`, таблица и условия — [reports/load_test.md](reports/load_test.md).

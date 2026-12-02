@@ -31,3 +31,16 @@ infra-down:
 	docker compose down
 experiments:
 	uv run python -m pad_ml_product_mbb.modeling.grid --config $(CONFIG)
+
+SERVING_CONFIG ?= configs/serving.json
+.PHONY: export serve-up serve-down verify load-test
+export:
+	uv run python -m pad_ml_product_mbb.serving.export --config $(SERVING_CONFIG)
+serve-up:
+	docker compose up -d --build --wait triton api
+serve-down:
+	docker compose down
+verify:
+	uv run python -m pad_ml_product_mbb.serving.evaluate verify --config $(SERVING_CONFIG)
+load-test:
+	uv run python -m pad_ml_product_mbb.serving.evaluate load --config $(SERVING_CONFIG)

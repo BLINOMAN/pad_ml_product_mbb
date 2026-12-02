@@ -7,7 +7,7 @@ authors = [
     { name = "Boris", email = "sanyko724@gmail.com" }
 ]
 requires-python = ">=3.11"
-dependencies = ["boto3>=1.40,<2", "numpy>=2.2,<3", "pillow>=11,<13", "scikit-learn>=1.6,<2", "python-dotenv>=1.1,<2", "torch==2.7.1", "mlflow==3.10.1", "pyyaml>=6,<7"]
+dependencies = ["boto3>=1.40,<2", "numpy>=2.2,<3", "pillow>=11,<13", "scikit-learn>=1.6,<2", "python-dotenv>=1.1,<2", "torch==2.7.1", "mlflow==3.10.1", "pyyaml>=6,<7", "fastapi>=0.115,<1", "uvicorn>=0.34,<1", "httpx>=0.28,<1", "python-multipart>=0.0.20,<1", "onnx>=1.17,<2", "onnxruntime>=1.20,<2"]
 
 [project.scripts]
 pad-ml-product-mbb = "pad_ml_product_mbb:main"

@@ -80,6 +80,31 @@ services:
       - training-data:/app/data
       - ./configs:/app/configs:ro
       - ./reports:/app/reports
+  triton:
+    image: nvcr.io/nvidia/tritonserver:25.11-py3
+    command: [tritonserver, --model-repository=/models, --strict-model-config=true]
+    volumes: [./model_repository:/models:ro]
+    ports: ["127.0.0.1:8000:8000", "127.0.0.1:8001:8001", "127.0.0.1:8002:8002"]
+    healthcheck:
+      test: [CMD, curl, -f, http://localhost:8000/v2/health/ready]
+      interval: 5s
+      retries: 60
+  api:
+    build: .
+    command: [uvicorn, pad_ml_product_mbb.serving.api:app, --host, 0.0.0.0, --port, "8080"]
+    environment:
+      TRITON_URL: http://triton:8000
+      MODEL_NAME: ${MODEL_NAME:-cifar_cnn}
+      STATS_PATH: /assets/stats.json
+      CLASSES_PATH: /assets/classes.json
+    volumes: [./serving_assets:/assets:ro]
+    ports: ["127.0.0.1:8080:8080"]
+    depends_on:
+      triton: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://localhost:8080/health')"]
+      interval: 5s
+      retries: 30
 volumes:
   training-data:
   mlflow-db:
