@@ -1,0 +1,18 @@
+[
+  {
+    "file": "airplane.png",
+    "result": "ship · 53.21%\n\nairplane · 33.96%\n\nbird · 5.30%\n\nautomobile · 3.03%\n\ntruck · 1.43%"
+  },
+  {
+    "file": "automobile.png",
+    "result": "automobile · 73.39%\n\ncat · 8.47%\n\nship · 5.26%\n\ndog · 4.92%\n\ntruck · 2.51%"
+  },
+  {
+    "file": "cat.png",
+    "result": "bird · 28.63%\n\ncat · 23.45%\n\ndog · 15.91%\n\nfrog · 15.15%\n\ndeer · 6.84%"
+  },
+  {
+    "file": "outside_cifar.png",
+    "result": "ship · 58.45%\n\nairplane · 14.07%\n\ncat · 6.35%\n\nbird · 6.22%\n\ndeer · 6.19%"
+  }
+]
