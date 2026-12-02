@@ -1,4 +1,4 @@
-# PAD ML product — ДЗ №3
+# PAD ML product — ДЗ №5
 
 Проект из ДЗ №1: Python 3.11, uv, Ruff, strict mypy, pre-commit и GitHub Actions.
 Рабочая среда — Linux/macOS; на Windows используйте WSL2 с Docker Desktop.
