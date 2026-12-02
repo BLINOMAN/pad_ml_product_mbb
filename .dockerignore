@@ -8,3 +8,6 @@ __pycache__
 .mypy_cache
 .ruff_cache
 .pytest_cache
+
+model_repository
+serving_assets

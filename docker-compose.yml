@@ -105,6 +105,20 @@ services:
       test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://localhost:8080/health')"]
       interval: 5s
       retries: 30
+  demo:
+    build: .
+    command: [uvicorn, pad_ml_product_mbb.serving.demo:app, --host, 0.0.0.0, --port, "7860"]
+    environment:
+      API_URL: ${DEMO_API_URL:-http://api:8080}
+      EXAMPLES_DIR: /assets/examples
+    volumes: [./serving_assets:/assets:ro]
+    ports: ["127.0.0.1:7860:7860"]
+    depends_on:
+      api: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://localhost:7860/health')"]
+      interval: 5s
+      retries: 20
 volumes:
   training-data:
   mlflow-db:

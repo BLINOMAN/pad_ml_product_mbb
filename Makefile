@@ -44,3 +44,9 @@ verify:
 	uv run python -m pad_ml_product_mbb.serving.evaluate verify --config $(SERVING_CONFIG)
 load-test:
 	uv run python -m pad_ml_product_mbb.serving.evaluate load --config $(SERVING_CONFIG)
+
+.PHONY: demo-up demo-down
+demo-up:
+	docker compose up -d --build --wait triton api demo
+demo-down:
+	docker compose down
