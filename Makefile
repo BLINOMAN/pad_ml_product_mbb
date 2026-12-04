@@ -1,80 +1,46 @@
-#################################################################################
-# GLOBALS                                                                       #
-#################################################################################
-
-PROJECT_NAME = pad_ml_product_mbb
-PYTHON_VERSION = 3.10
-PYTHON_INTERPRETER = python
-
-#################################################################################
-# COMMANDS                                                                      #
-#################################################################################
-
-
-## Install Python dependencies
-.PHONY: requirements
-requirements:
-	pip install -e .
-	
-
-
-
-## Delete all compiled Python files
-.PHONY: clean
-clean:
-	find . -type f -name "*.py[co]" -delete
-	find . -type d -name "__pycache__" -delete
-
-
-## Lint using ruff (use `make format` to do formatting)
-.PHONY: lint
-lint:
-	ruff format --check
-	ruff check
-
-## Format source code with ruff
-.PHONY: format
-format:
-	ruff check --fix
-	ruff format
-
-
-
-## Run tests
-.PHONY: test
+CONFIG ?= configs/grid.yaml
+DATA_CONFIG ?= configs/data.json
+export GIT_COMMIT := $(shell git rev-parse HEAD)
+DATA_ARGS ?=
+.PHONY: setup check test s3-up s3-down ingest data
+setup:
+	uv sync --locked
+	uv run pre-commit install
+check:
+	uv run ruff check .
+	uv run ruff format --check .
+	uv run mypy .
 test:
-	python -m pytest tests
+	uv run pytest
+s3-up:
+	docker compose up -d --wait rustfs
+	docker compose run --rm s3-init
+s3-down:
+	docker compose down
+ingest:
+	uv run python -m pad_ml_product_mbb.data.ingest --config $(DATA_CONFIG) $(DATA_ARGS)
+data:
+	uv run python -m pad_ml_product_mbb.data.pipeline --config $(DATA_CONFIG) $(DATA_ARGS)
 
+.PHONY: infra-up infra-down experiments
+infra-up:
+	docker compose build trainer mlflow
+	docker compose up -d --wait rustfs mlflow
+	docker compose run --rm s3-init
+infra-down:
+	docker compose down
+experiments:
+	uv run python -m pad_ml_product_mbb.modeling.grid --config $(CONFIG)
 
-## Set up Python interpreter environment
-.PHONY: create_environment
-create_environment:
-	pipenv --python $(PYTHON_VERSION)
-	@echo ">>> New pipenv created. Activate with:\npipenv shell"
-	
-
-
-
-#################################################################################
-# PROJECT RULES                                                                 #
-#################################################################################
-
-
-
-#################################################################################
-# Self Documenting Commands                                                     #
-#################################################################################
-
-.DEFAULT_GOAL := help
-
-define PRINT_HELP_PYSCRIPT
-import re, sys; \
-lines = '\n'.join([line for line in sys.stdin]); \
-matches = re.findall(r'\n## (.*)\n[\s\S]+?\n([a-zA-Z_-]+):', lines); \
-print('Available rules:\n'); \
-print('\n'.join(['{:25}{}'.format(*reversed(match)) for match in matches]))
-endef
-export PRINT_HELP_PYSCRIPT
-
-help:
-	@$(PYTHON_INTERPRETER) -c "${PRINT_HELP_PYSCRIPT}" < $(MAKEFILE_LIST)
+SERVING_CONFIG ?= configs/serving.json
+.PHONY: export serve-up serve-down verify load-test
+export:
+	uv run python -m pad_ml_product_mbb.serving.export --config $(SERVING_CONFIG)
+serve-up:
+	docker compose up -d --build --wait triton api
+serve-down:
+	docker compose down
+verify:
+	uv run python -m pad_ml_product_mbb.serving.evaluate verify --config $(SERVING_CONFIG)
+load-test:
+	uv run python -m pad_ml_product_mbb.serving.evaluate load --config $(SERVING_CONFIG)

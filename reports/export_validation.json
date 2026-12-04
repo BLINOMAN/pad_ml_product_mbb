@@ -1,0 +1,10 @@
+{
+  "batches": [
+    1,
+    2,
+    7
+  ],
+  "model_prefix": "models/cifar10-cpu-grid/20261117T191846-05-simple_cnn-lr0.003-bs64-s42",
+  "onnx_sha256": "0fffd83f4162b610f8adc504898aaa5120f61281331f16f30df096bfe1bd9a96",
+  "status": "passed"
+}

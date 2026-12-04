@@ -1,0 +1,156 @@
+[
+  {
+    "batch_size": 128,
+    "best_epoch": 3,
+    "data_version": "processed/cifar10/v1",
+    "git_commit": "816b9a1836fad11e4183e79050ea0e67119e38b0",
+    "lr": 0.001,
+    "model_type": "linear",
+    "run_id": "2db179fa637a412ba9b56c49de459a56",
+    "run_name": "20261117T191846-00-linear-lr0.001-bs128-s42",
+    "test": {
+      "accuracy": 0.3417,
+      "loss": 1.9454214267730714,
+      "macro_f1": 0.3319836985476191
+    },
+    "train_samples": 3000,
+    "training_seconds": 0.7461372159996245,
+    "val": {
+      "accuracy": 0.335,
+      "loss": 1.9536625427246095,
+      "macro_f1": 0.3245789673083491
+    }
+  },
+  {
+    "batch_size": 64,
+    "best_epoch": 3,
+    "data_version": "processed/cifar10/v1",
+    "git_commit": "816b9a1836fad11e4183e79050ea0e67119e38b0",
+    "lr": 0.0003,
+    "model_type": "simple_cnn",
+    "run_id": "bf6f9f19ce2d43738844be8e0db5b6ec",
+    "run_name": "20261117T191846-01-simple_cnn-lr0.0003-bs64-s42",
+    "test": {
+      "accuracy": 0.2873,
+      "loss": 2.0484598693847658,
+      "macro_f1": 0.26321930449554437
+    },
+    "train_samples": 3000,
+    "training_seconds": 3.57435886400026,
+    "val": {
+      "accuracy": 0.2788,
+      "loss": 2.057835314941406,
+      "macro_f1": 0.25583479327451786
+    }
+  },
+  {
+    "batch_size": 128,
+    "best_epoch": 3,
+    "data_version": "processed/cifar10/v1",
+    "git_commit": "816b9a1836fad11e4183e79050ea0e67119e38b0",
+    "lr": 0.0003,
+    "model_type": "simple_cnn",
+    "run_id": "e175d562d2484bffb7be447fb4044eef",
+    "run_name": "20261117T191846-02-simple_cnn-lr0.0003-bs128-s42",
+    "test": {
+      "accuracy": 0.2354,
+      "loss": 2.187474647140503,
+      "macro_f1": 0.19106899188712853
+    },
+    "train_samples": 3000,
+    "training_seconds": 3.3861183510002775,
+    "val": {
+      "accuracy": 0.231,
+      "loss": 2.190342352294922,
+      "macro_f1": 0.1854156578120725
+    }
+  },
+  {
+    "batch_size": 64,
+    "best_epoch": 3,
+    "data_version": "processed/cifar10/v1",
+    "git_commit": "816b9a1836fad11e4183e79050ea0e67119e38b0",
+    "lr": 0.001,
+    "model_type": "simple_cnn",
+    "run_id": "b84c89e65252411a9ffab2c6382760e5",
+    "run_name": "20261117T191846-03-simple_cnn-lr0.001-bs64-s42",
+    "test": {
+      "accuracy": 0.3638,
+      "loss": 1.8229006065368651,
+      "macro_f1": 0.34296340989044527
+    },
+    "train_samples": 3000,
+    "training_seconds": 3.5813485720000244,
+    "val": {
+      "accuracy": 0.3498,
+      "loss": 1.831507684326172,
+      "macro_f1": 0.33224832865717424
+    }
+  },
+  {
+    "batch_size": 128,
+    "best_epoch": 3,
+    "data_version": "processed/cifar10/v1",
+    "git_commit": "816b9a1836fad11e4183e79050ea0e67119e38b0",
+    "lr": 0.001,
+    "model_type": "simple_cnn",
+    "run_id": "4e3dba1b4dfe48f38e3862a682eff238",
+    "run_name": "20261117T191846-04-simple_cnn-lr0.001-bs128-s42",
+    "test": {
+      "accuracy": 0.3345,
+      "loss": 1.9043052934646607,
+      "macro_f1": 0.3155802881629776
+    },
+    "train_samples": 3000,
+    "training_seconds": 3.275911855999766,
+    "val": {
+      "accuracy": 0.32,
+      "loss": 1.9120334411621094,
+      "macro_f1": 0.30125710697346386
+    }
+  },
+  {
+    "batch_size": 64,
+    "best_epoch": 3,
+    "data_version": "processed/cifar10/v1",
+    "git_commit": "816b9a1836fad11e4183e79050ea0e67119e38b0",
+    "lr": 0.003,
+    "model_type": "simple_cnn",
+    "run_id": "7a1531ff5be647dd9bb50c588920d406",
+    "run_name": "20261117T191846-05-simple_cnn-lr0.003-bs64-s42",
+    "test": {
+      "accuracy": 0.4026,
+      "loss": 1.6785154956817627,
+      "macro_f1": 0.3942074356181968
+    },
+    "train_samples": 3000,
+    "training_seconds": 3.700706144999913,
+    "val": {
+      "accuracy": 0.3914,
+      "loss": 1.688742626953125,
+      "macro_f1": 0.384747749809227
+    }
+  },
+  {
+    "batch_size": 128,
+    "best_epoch": 3,
+    "data_version": "processed/cifar10/v1",
+    "git_commit": "816b9a1836fad11e4183e79050ea0e67119e38b0",
+    "lr": 0.003,
+    "model_type": "simple_cnn",
+    "run_id": "e8f56da01b844f2f8e1c8e62c95f721c",
+    "run_name": "20261117T191846-06-simple_cnn-lr0.003-bs128-s42",
+    "test": {
+      "accuracy": 0.3824,
+      "loss": 1.7496968057632447,
+      "macro_f1": 0.3626739134747072
+    },
+    "train_samples": 3000,
+    "training_seconds": 3.3011879219998264,
+    "val": {
+      "accuracy": 0.3722,
+      "loss": 1.7612762451171875,
+      "macro_f1": 0.3541696579495806
+    }
+  }
+]
