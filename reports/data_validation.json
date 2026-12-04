@@ -1,0 +1,71 @@
+{
+  "class_counts": {
+    "test": {
+      "0": 1000,
+      "1": 1000,
+      "2": 1000,
+      "3": 1000,
+      "4": 1000,
+      "5": 1000,
+      "6": 1000,
+      "7": 1000,
+      "8": 1000,
+      "9": 1000
+    },
+    "train": {
+      "0": 4500,
+      "1": 4500,
+      "2": 4500,
+      "3": 4500,
+      "4": 4500,
+      "5": 4500,
+      "6": 4500,
+      "7": 4500,
+      "8": 4500,
+      "9": 4500
+    },
+    "val": {
+      "0": 500,
+      "1": 500,
+      "2": 500,
+      "3": 500,
+      "4": 500,
+      "5": 500,
+      "6": 500,
+      "7": 500,
+      "8": 500,
+      "9": 500
+    }
+  },
+  "counts": {
+    "test": 10000,
+    "train": 45000,
+    "val": 5000
+  },
+  "data_git_commit": "d21a669",
+  "execution_environment": "Linux container with HW2 source mounted read-only; pad-ml-product_processing-data volume",
+  "manifest_sha256": "845919d8a8e27d1ba6387286deaffbe5b146f754289059798c19ad3d6f778d0e",
+  "raw_md5": "c58f30108f718f92721af3b95e74349a",
+  "raw_size": 170498071,
+  "repeated_data": "rejected existing v1 before processing",
+  "repeated_ingest": "no download or upload",
+  "s3_object_count": 60006,
+  "split_complete_and_disjoint": true,
+  "stats": {
+    "mean": [
+      0.4911373512391181,
+      0.48211118702341993,
+      0.44644898760892965
+    ],
+    "num_images": 45000,
+    "scale": 255,
+    "split": "train",
+    "std": [
+      0.24686913619555806,
+      0.24343012612626883,
+      0.2616033939151727
+    ]
+  },
+  "status": "passed",
+  "verified_png_hashes": 60000
+}
