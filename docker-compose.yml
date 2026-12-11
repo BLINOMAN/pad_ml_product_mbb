@@ -1,0 +1,125 @@
+name: ${COMPOSE_PROJECT_NAME:-pad-ml-product}
+services:
+  rustfs:
+    image: rustfs/rustfs:1.0.0
+    environment:
+      RUSTFS_ACCESS_KEY: ${AWS_ACCESS_KEY_ID:?Copy .env.example to .env}
+      RUSTFS_SECRET_KEY: ${AWS_SECRET_ACCESS_KEY:?Set S3 secret}
+      RUSTFS_ADDRESS: ${S3_BIND_ADDRESS:?Set S3 bind address}
+      RUSTFS_CONSOLE_ADDRESS: ${S3_CONSOLE_ADDRESS:?Set console bind address}
+      RUSTFS_CONSOLE_ENABLE: "true"
+    ports:
+      - "127.0.0.1:${S3_PORT}:9000"
+      - "127.0.0.1:${S3_CONSOLE_PORT}:9001"
+    volumes:
+      - s3-data:/data
+    healthcheck:
+      test: [CMD, curl, -f, http://localhost:9000/health]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+  s3-init:
+    image: amazon/aws-cli:2.27.49
+    depends_on:
+      rustfs:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      AWS_ENDPOINT_URL: ${S3_INTERNAL_ENDPOINT}
+    entrypoint: [/bin/sh, -ec]
+    command:
+      - 'aws s3api head-bucket --bucket "$$S3_BUCKET" 2>/dev/null || aws s3api create-bucket --bucket "$$S3_BUCKET"'
+  mlflow-init:
+    image: amazon/aws-cli:2.27.49
+    depends_on:
+      rustfs:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      AWS_ENDPOINT_URL: ${S3_INTERNAL_ENDPOINT}
+    entrypoint: [/bin/sh, -ec]
+    command:
+      - 'aws s3api head-bucket --bucket "$$MLFLOW_BUCKET" 2>/dev/null || aws s3api create-bucket --bucket "$$MLFLOW_BUCKET"'
+  mlflow:
+    build:
+      context: .
+      dockerfile: Dockerfile.mlflow
+    depends_on:
+      mlflow-init:
+        condition: service_completed_successfully
+    env_file: .env
+    environment:
+      MLFLOW_S3_ENDPOINT_URL: ${S3_INTERNAL_ENDPOINT}
+      MLFLOW_SERVER_ALLOWED_HOSTS: mlflow:5000,localhost:*,127.0.0.1:*
+    command: [mlflow, server, --host, 0.0.0.0, --port, "5000", --workers, "1", --backend-store-uri, "sqlite:////mlflow-db/mlflow.db", --serve-artifacts, --artifacts-destination, "s3://${MLFLOW_BUCKET}/"]
+    ports:
+      - "127.0.0.1:${MLFLOW_PORT}:5000"
+    volumes:
+      - mlflow-db:/mlflow-db
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+  trainer:
+    profiles: [training]
+    build:
+      context: .
+      args:
+        GIT_COMMIT: ${GIT_COMMIT:-unknown}
+    depends_on:
+      s3-init:
+        condition: service_completed_successfully
+      mlflow:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      S3_ENDPOINT_URL: ${S3_INTERNAL_ENDPOINT}
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+    volumes:
+      - training-data:/app/data
+      - ./configs:/app/configs:ro
+      - ./reports:/app/reports
+  triton:
+    image: nvcr.io/nvidia/tritonserver:25.11-py3
+    command: [tritonserver, --model-repository=/models, --strict-model-config=true]
+    volumes: [./model_repository:/models:ro]
+    ports: ["127.0.0.1:8000:8000", "127.0.0.1:8001:8001", "127.0.0.1:8002:8002"]
+    healthcheck:
+      test: [CMD, curl, -f, http://localhost:8000/v2/health/ready]
+      interval: 5s
+      retries: 60
+  api:
+    build: .
+    command: [uvicorn, pad_ml_product_mbb.serving.api:app, --host, 0.0.0.0, --port, "8080"]
+    environment:
+      TRITON_URL: http://triton:8000
+      MODEL_NAME: ${MODEL_NAME:-cifar_cnn}
+      STATS_PATH: /assets/stats.json
+      CLASSES_PATH: /assets/classes.json
+    volumes: [./serving_assets:/assets:ro]
+    ports: ["127.0.0.1:8080:8080"]
+    depends_on:
+      triton: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://localhost:8080/health')"]
+      interval: 5s
+      retries: 30
+  demo:
+    build: .
+    command: [uvicorn, pad_ml_product_mbb.serving.demo:app, --host, 0.0.0.0, --port, "7860"]
+    environment:
+      API_URL: ${DEMO_API_URL:-http://api:8080}
+      EXAMPLES_DIR: /assets/examples
+    volumes: [./serving_assets:/assets:ro]
+    ports: ["127.0.0.1:7860:7860"]
+    depends_on:
+      api: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://localhost:7860/health')"]
+      interval: 5s
+      retries: 20
+volumes:
+  training-data:
+  mlflow-db:
+  s3-data:

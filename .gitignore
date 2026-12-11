@@ -189,3 +189,8 @@ cython_debug/
 
 # PyPI configuration file
 .pypirc
+/configs/generated/
+/reports/runs/
+
+/model_repository/
+/serving_assets/
